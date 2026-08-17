@@ -84,10 +84,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $stmt = $db->prepare($sql);
                 $stmt->execute([
-                    'fecha' => $fecha,
-                    'descripcion' => $descripcion,
-                    'cupos_totales' => $cupos_totales,
-                    'cupos_disponibles' => $cupos_totales
+                    ':fecha' => $fecha,
+                    ':descripcion' => $descripcion,
+                    ':cupos_totales' => $cupos_totales,
+                    ':cupos_disponibles' => $cupos_totales
                 ]);
                 
                 $nuevo_id = $db->lastInsertId();
