@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($editar && $id_edicion) {
                 // Obtener cupos actuales para recalcular disponibles
                 $stmt = $db->prepare("SELECT cupos_totales FROM dias_jornada WHERE id = :id");
-                $stmt->execute([':id' => $id_edicion]);
+                $stmt->execute(['id' => $id_edicion]);
                 $actual = $stmt->fetch();
                 
                 $cupos_asignados = obtenerCuposAsignados($id_edicion);
@@ -68,22 +68,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $stmt = $db->prepare($sql);
                 $stmt->execute([
-                    ':fecha' => $fecha,
-                    ':descripcion' => $descripcion,
-                    ':cupos_totales' => $cupos_totales,
-                    ':cupos_disponibles' => $nuevos_disponibles,
-                    ':id' => $id_edicion
+                    'fecha' => $fecha,
+                    'descripcion' => $descripcion,
+                    'cupos_totales' => $cupos_totales,
+                    'cupos_disponibles' => $nuevos_disponibles,
+                    'id' => $id_edicion
                 ]);
                 
                 registrarAuditoria(getCurrentUserId(), 'UPDATE', 'dias_jornada', $id_edicion, 'Día actualizado');
                 $_SESSION['success'] = 'Día actualizado exitosamente';
             } else {
-                $stmt = $db->prepare("INSERT INTO dias_jornada (fecha, descripcion, cupos_totales, cupos_disponibles) 
-                                      VALUES (:fecha, :descripcion, :cupos_totales, :cupos_totales)");
+                // Crear nuevo día
+                $sql = "INSERT INTO dias_jornada (fecha, descripcion, cupos_totales, cupos_disponibles) 
+                        VALUES (:fecha, :descripcion, :cupos_totales, :cupos_disponibles)";
+                
+                $stmt = $db->prepare($sql);
                 $stmt->execute([
-                    ':fecha' => $fecha,
-                    ':descripcion' => $descripcion,
-                    ':cupos_totales' => $cupos_totales
+                    'fecha' => $fecha,
+                    'descripcion' => $descripcion,
+                    'cupos_totales' => $cupos_totales,
+                    'cupos_disponibles' => $cupos_totales
                 ]);
                 
                 $nuevo_id = $db->lastInsertId();
