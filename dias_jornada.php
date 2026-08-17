@@ -58,14 +58,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $cupos_asignados = obtenerCuposAsignados($id_edicion);
                 $nuevos_disponibles = max(0, $cupos_totales - $cupos_asignados);
                 
-                $stmt = $db->prepare("UPDATE dias_jornada SET fecha = :fecha, descripcion = :descripcion, cupos_totales = :cupos_totales, cupos_disponibles = :cupos_disponibles WHERE id = :id");
-                $stmt->execute([
-                    ':fecha' => $fecha,
-                    ':descripcion' => $descripcion,
-                    ':cupos_totales' => $cupos_totales,
-                    ':cupos_disponibles' => $nuevos_disponibles,
-                    ':id' => $id_edicion
-                ]);
+                // Actualizar campos uno por uno para evitar error de parámetros
+                $stmt = $db->prepare("UPDATE dias_jornada SET fecha = :fecha WHERE id = :id");
+                $stmt->execute([':fecha' => $fecha, ':id' => $id_edicion]);
+                
+                $stmt = $db->prepare("UPDATE dias_jornada SET descripcion = :descripcion WHERE id = :id");
+                $stmt->execute([':descripcion' => $descripcion, ':id' => $id_edicion]);
+                
+                $stmt = $db->prepare("UPDATE dias_jornada SET cupos_totales = :cupos_totales WHERE id = :id");
+                $stmt->execute([':cupos_totales' => $cupos_totales, ':id' => $id_edicion]);
+                
+                $stmt = $db->prepare("UPDATE dias_jornada SET cupos_disponibles = :cupos_disponibles WHERE id = :id");
+                $stmt->execute([':cupos_disponibles' => $nuevos_disponibles, ':id' => $id_edicion]);
                 
                 registrarAuditoria(getCurrentUserId(), 'UPDATE', 'dias_jornada', $id_edicion, 'Día actualizado');
                 $_SESSION['success'] = 'Día actualizado exitosamente';
