@@ -58,9 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $cupos_asignados = obtenerCuposAsignados($id_edicion);
                 $nuevos_disponibles = max(0, $cupos_totales - $cupos_asignados);
                 
-                $stmt = $db->prepare("UPDATE dias_jornada SET fecha = :fecha, descripcion = :descripcion, 
-                                      cupos_totales = :cupos_totales, cupos_disponibles = :cupos_disponibles 
-                                      WHERE id = :id");
+                $stmt = $db->prepare("UPDATE dias_jornada SET fecha = :fecha, descripcion = :descripcion, cupos_totales = :cupos_totales, cupos_disponibles = :cupos_disponibles WHERE id = :id");
                 $stmt->execute([
                     ':fecha' => $fecha,
                     ':descripcion' => $descripcion,
